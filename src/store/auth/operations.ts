@@ -23,14 +23,23 @@ export interface AuthRes {
     token: string;
 }
 
-axios.defaults.baseURL = "https://connections-api.goit.global/";
+const authApi = axios.create({
+    baseURL: "https://connections-api.goit.global/",
+});
 
 const setAuthHeader = (token: string) => {
-    axios.defaults.headers.common.Authorization = `Bearer ${token}`;
+    authApi.defaults.headers.common.Authorization = `Bearer ${token}`;
 };
 
 const clearAuthHeader = () => {
-    axios.defaults.headers.common.Authorization = "";
+    delete authApi.defaults.headers.common.Authorization;
+};
+
+const getErrorMessage = (error: unknown, fallback: string): string => {
+    if (axios.isAxiosError<{ message?: string }>(error)) {
+        return error.response?.data?.message ?? error.message ?? fallback;
+    }
+    return error instanceof Error ? error.message : fallback;
 };
 
 export const register = createAsyncThunk<
@@ -39,11 +48,11 @@ export const register = createAsyncThunk<
     { rejectValue: string }
 >("auth/register", async (creadentials, thunkAPI) => {
     try {
-        const res = await axios.post<AuthRes>("/users/signup", creadentials);
+        const res = await authApi.post<AuthRes>("/users/signup", creadentials);
         setAuthHeader(res.data.token);
         return res.data;
     } catch (error) {
-        return thunkAPI.rejectWithValue((error as Error).message);
+        return thunkAPI.rejectWithValue(getErrorMessage(error, "Registration failed."));
     }
 });
 
@@ -53,11 +62,11 @@ export const login = createAsyncThunk<
     { rejectValue: string }
 >("auth/login", async (creadentials, thunkAPI) => {
     try {
-        const res = await axios.post<AuthRes>("/users/login", creadentials);
+        const res = await authApi.post<AuthRes>("/users/login", creadentials);
         setAuthHeader(res.data.token);
         return res.data;
     } catch (error) {
-        return thunkAPI.rejectWithValue((error as Error).message);
+        return thunkAPI.rejectWithValue(getErrorMessage(error, "Login failed."));
     }
 });
 
@@ -65,11 +74,12 @@ export const logout = createAsyncThunk<void, void, { rejectValue: string }>(
     "auth/logout",
     async (_, thunkAPI) => {
         try {
-            await axios.post("/users/logout");
-            clearAuthHeader();
+            await authApi.post("/users/logout");
         } catch (error) {
-            return thunkAPI.rejectWithValue((error as Error).message);
+            clearAuthHeader();
+            return thunkAPI.rejectWithValue(getErrorMessage(error, "Logout failed."));
         }
+        clearAuthHeader();
     },
 );
 
@@ -80,14 +90,16 @@ export const refresh = createAsyncThunk<
 >("auth/refresh", async (_, thunkAPI) => {
     const state = thunkAPI.getState();
     const persistedToken = state.auth.token;
-    if (persistedToken === null) {
-        return thunkAPI.rejectWithValue("Unable to fetch user");
-    }
     try {
+        // The thunk condition prevents this operation from running without a token.
+        if (persistedToken === null) return thunkAPI.rejectWithValue("No saved session.");
         setAuthHeader(persistedToken);
-        const res = await axios.get<User>("/users/current");
+        const res = await authApi.get<User>("/users/current");
         return res.data;
     } catch (error) {
-        return thunkAPI.rejectWithValue((error as Error).message);
+        clearAuthHeader();
+        return thunkAPI.rejectWithValue(getErrorMessage(error, "Session refresh failed."));
     }
+}, {
+    condition: (_, { getState }) => getState().auth.token !== null,
 });
