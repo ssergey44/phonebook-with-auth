@@ -1,0 +1,12 @@
+.nav {
+    display: flex;
+    column-gap: 12px;
+}
+.nav_link {
+    color: #19161d;
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+}

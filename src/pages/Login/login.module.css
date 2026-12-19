@@ -1,0 +1,32 @@
+.section {
+    border-radius: 28px;
+    min-height: calc(100vh - 90px);
+    display: flex;
+    align-items: center;
+}
+.conteiner {
+    display: flex;
+    min-height: 70vh;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+.content {
+    width: 62vw;
+    border-radius: 24px;
+    box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.04), 0 4px 8px 0 rgba(0, 0, 0, 0.06);
+}
+.form_wrapper {
+    width: 38vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24px;
+    box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.04), 0 4px 8px 0 rgba(0, 0, 0, 0.06);
+    background-color: #fff;
+}
+.content_conteiner {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+}

@@ -1,0 +1,28 @@
+.input_wrappper {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #ebebeb;
+    background-color: #fff;
+    margin-bottom: 14px;
+}
+.label {
+    align-self: stretch;
+    color: #53575a;
+    font-family: Inter;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 16px;
+}
+.input {
+    align-self: stretch;
+    color: #19161d;
+    font-family: Inter;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0.2px;
+}

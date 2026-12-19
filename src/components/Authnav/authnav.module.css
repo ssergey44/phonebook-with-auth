@@ -1,0 +1,8 @@
+.nav {
+    display: flex;
+    column-gap: 16px;
+}
+.nav_login {
+}
+.nav_reg {
+}

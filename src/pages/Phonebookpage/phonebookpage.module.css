@@ -1,0 +1,6 @@
+.conteiner {
+    display: flex;
+    min-height: 70vh;
+    max-width: 1440px;
+    margin: 0 auto;
+}

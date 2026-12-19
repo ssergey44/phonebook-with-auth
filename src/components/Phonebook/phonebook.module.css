@@ -1,0 +1,30 @@
+.form {
+    display: flex;
+    flex-direction: column;
+    row-gap: 1rem;
+}
+
+.phonebook_input {
+    border-radius: 5px;
+    border: 0.5px solid black;
+    display: flex;
+
+    padding: 10px 8px;
+    align-items: center;
+    align-self: stretch;
+}
+
+.button {
+    background: #1c57b6;
+    border-radius: 5px;
+    width: 100%;
+    padding: 15px 8px;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.1);
+    border: 0;
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 16px;
+    color: white;
+}

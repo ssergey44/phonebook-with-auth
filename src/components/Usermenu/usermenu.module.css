@@ -1,0 +1,14 @@
+.conteiner {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+.text {
+    color: #19161d;
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0.2px;
+}
