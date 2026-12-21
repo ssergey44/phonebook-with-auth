@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { login, logout, refresh, register, type User } from "./operations";
 
 export type RequestStatus = "idle" | "loading" | "succeeded" | "failed";
@@ -19,6 +19,8 @@ interface AuthState {
         refresh: AuthRequestState;
     };
 }
+
+export type AuthRequestName = keyof AuthState["requests"];
 
 const createRequestState = (): AuthRequestState => ({
     status: "idle",
@@ -46,12 +48,17 @@ const clearSession = (state: AuthState) => {
 export const authSlice = createSlice({
     name: "auth",
     initialState,
-    reducers: {},
+    reducers: {
+        clearAuthRequest: (state, action: PayloadAction<AuthRequestName>) => {
+            state.requests[action.payload] = createRequestState();
+        },
+    },
     extraReducers: (builder) => {
         builder
             .addCase(register.pending, (state) => {
                 state.requests.register.status = "loading";
                 state.requests.register.error = null;
+                state.requests.logout = createRequestState();
             })
             .addCase(register.fulfilled, (state, action) => {
                 state.requests.register.status = "succeeded";
@@ -67,6 +74,7 @@ export const authSlice = createSlice({
             .addCase(login.pending, (state) => {
                 state.requests.login.status = "loading";
                 state.requests.login.error = null;
+                state.requests.logout = createRequestState();
             })
             .addCase(login.fulfilled, (state, action) => {
                 state.requests.login.status = "succeeded";
@@ -112,4 +120,5 @@ export const authSlice = createSlice({
     },
 });
 
+export const { clearAuthRequest } = authSlice.actions;
 export const authReducer = authSlice.reducer;

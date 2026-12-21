@@ -1,6 +1,10 @@
 .header {
     padding: 20px 0;
 }
+.header > p {
+    max-width: 1440px;
+    margin: 8px auto 0;
+}
 .conteiner {
     display: flex;
     justify-content: space-between;

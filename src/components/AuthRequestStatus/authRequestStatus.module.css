@@ -1,0 +1,15 @@
+.message {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.2px;
+}
+
+.error {
+    color: #b4232d;
+}
+
+.success {
+    color: #287a4b;
+}

@@ -6,16 +6,16 @@ interface ButtonProps {
     type?: "primary" | "secondary";
     style?: CSSProperties;
     onClick?: () => void;
+    disabled?: boolean;
 }
 
-function Button({ children, type = "primary", style, onClick }: ButtonProps) {
-    console.log(s);
-
+function Button({ children, type = "primary", style, onClick, disabled }: ButtonProps) {
     return (
         <button
             className={`${s.button} ${s[type]}`}
             style={style}
             onClick={onClick}
+            disabled={disabled}
         >
             {children}
         </button>

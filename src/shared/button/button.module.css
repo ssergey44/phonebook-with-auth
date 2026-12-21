@@ -21,3 +21,7 @@
     color: #19161d;
     border: 1px solid black;
 }
+.button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
