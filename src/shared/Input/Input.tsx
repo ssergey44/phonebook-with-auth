@@ -7,9 +7,10 @@ interface InputProps {
     placeholder?: string;
     onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
     value?: string;
+    disabled?: boolean;
 }
 
-function Input({ nameOf, label, placeholder, onChange, value }: InputProps) {
+function Input({ nameOf, label, placeholder, onChange, value, disabled }: InputProps) {
     return (
         <div className={s.input_wrappper}>
             <label htmlFor="" className={s.label}>
@@ -22,6 +23,7 @@ function Input({ nameOf, label, placeholder, onChange, value }: InputProps) {
                 type="text"
                 className={s.input}
                 value={value}
+                disabled={disabled}
             />
         </div>
     );

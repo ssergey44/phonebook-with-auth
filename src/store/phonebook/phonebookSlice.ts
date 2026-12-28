@@ -2,70 +2,107 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { addContacts, deleteContacts, fetchContacts } from "./thunk";
 import type { Contact } from "../../services/phonebookApi";
 
-export interface PhonebookState {
-    contacts: {
-        items: Contact[];
-        isLoading: boolean;
-        error: unknown;
-    };
-    filter: string;
+export type PhonebookRequestStatus = "idle" | "loading" | "succeeded" | "failed";
+
+export interface PhonebookRequestState {
+    status: PhonebookRequestStatus;
+    error: string | null;
 }
 
+export interface PhonebookState {
+    contacts: { items: Contact[] };
+    filter: string;
+    requests: {
+        fetch: PhonebookRequestState;
+        add: PhonebookRequestState;
+        delete: PhonebookRequestState & {
+            deletingId: string | null;
+            failedId: string | null;
+        };
+    };
+}
+
+const createRequestState = (): PhonebookRequestState => ({
+    status: "idle",
+    error: null,
+});
+
 const initialState: PhonebookState = {
-    contacts: {
-        items: [],
-        isLoading: false,
-        error: null,
-    },
+    contacts: { items: [] },
     filter: "",
-};
-
-const handlePending = (state: PhonebookState) => {
-    state.contacts.isLoading = true;
-    state.contacts.error = null;
-};
-
-const handleRejected = (
-    state: PhonebookState,
-    action: PayloadAction<unknown>,
-) => {
-    state.contacts.isLoading = false;
-    state.contacts.error = action.payload;
+    requests: {
+        fetch: createRequestState(),
+        add: createRequestState(),
+        delete: { ...createRequestState(), deletingId: null, failedId: null },
+    },
 };
 
 export const phonebookSlice = createSlice({
     name: "phonebook",
     initialState,
     reducers: {
-        setFilter: (state: PhonebookState, action: PayloadAction<string>) => {
+        setFilter: (state, action: PayloadAction<string>) => {
             state.filter = action.payload;
         },
     },
     extraReducers: (builder) => {
         builder
-            .addCase(fetchContacts.pending, handlePending)
+            .addCase(fetchContacts.pending, (state) => {
+                state.requests.fetch.status = "loading";
+                state.requests.fetch.error = null;
+            })
             .addCase(fetchContacts.fulfilled, (state, action) => {
-                state.contacts.isLoading = false;
+                state.requests.fetch.status = "succeeded";
+                state.requests.fetch.error = null;
                 state.contacts.items = action.payload;
-                state.contacts.error = null;
             })
-            .addCase(fetchContacts.rejected, handleRejected)
-            .addCase(addContacts.pending, handlePending)
+            .addCase(fetchContacts.rejected, (state, action) => {
+                state.requests.fetch.status = "failed";
+                state.requests.fetch.error =
+                    action.payload ??
+                    action.error.message ??
+                    "Could not load contacts.";
+            })
+            .addCase(addContacts.pending, (state) => {
+                state.requests.add.status = "loading";
+                state.requests.add.error = null;
+            })
             .addCase(addContacts.fulfilled, (state, action) => {
-                state.contacts.isLoading = false;
+                state.requests.add.status = "succeeded";
+                state.requests.add.error = null;
                 state.contacts.items.push(action.payload);
-                state.contacts.error = null;
             })
-            .addCase(addContacts.rejected, handleRejected)
-            .addCase(deleteContacts.pending, handlePending)
+            .addCase(addContacts.rejected, (state, action) => {
+                state.requests.add.status = "failed";
+                state.requests.add.error =
+                    action.payload ??
+                    action.error.message ??
+                    "Could not add contact.";
+            })
+            .addCase(deleteContacts.pending, (state, action) => {
+                state.requests.delete.status = "loading";
+                state.requests.delete.error = null;
+                state.requests.delete.deletingId = action.meta.arg;
+                state.requests.delete.failedId = null;
+            })
             .addCase(deleteContacts.fulfilled, (state, action) => {
-                state.contacts.isLoading = false;
+                state.requests.delete.status = "succeeded";
+                state.requests.delete.error = null;
+                state.requests.delete.deletingId = null;
+                state.requests.delete.failedId = null;
                 state.contacts.items = state.contacts.items.filter(
-                    (item) => item.id !== action.payload,
+                    (contact) => contact.id !== action.payload,
                 );
-                state.contacts.error = null;
             })
-            .addCase(deleteContacts.rejected, handleRejected);
+            .addCase(deleteContacts.rejected, (state, action) => {
+                state.requests.delete.status = "failed";
+                state.requests.delete.error =
+                    action.payload ??
+                    action.error.message ??
+                    "Could not delete contact.";
+                state.requests.delete.deletingId = null;
+                state.requests.delete.failedId = action.meta.arg;
+            });
     },
 });
 
